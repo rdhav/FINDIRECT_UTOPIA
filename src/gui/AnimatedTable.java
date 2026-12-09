@@ -21,11 +21,13 @@ public class AnimatedTable extends JTable {
     private static final Color FLOAT_EDGE_3D = new Color(0x451A03);
     private static final Color FLOAT_BORDER = new Color(0xFBBF24);
 
+    private final CellRendererPane rendererPane = new CellRendererPane();
     private SortAnimator.AnimFrame activeMoveFrame;
     private double animProgress = 0.0; // 0.0 .. 1.0
 
     public AnimatedTable(TableModel model) {
         super(model);
+        add(rendererPane);
     }
 
     public void setMoveAnimation(SortAnimator.AnimFrame frame, double progress) {
