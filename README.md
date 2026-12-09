@@ -117,7 +117,13 @@ javac -encoding UTF-8 -cp "lib/flatlaf-3.7.2.jar" -d out $(find src -name "*.jav
 
 # Jalankan aplikasi
 java -cp "out:lib/flatlaf-3.7.2.jar" Main
+
+# Atau dengan
+javac -cp "lib/flatlaf-3.7.2.jar" -d out src/Main.java
+java -cp "out;lib/flatlaf-3.7.2.jar" Main
 ```
+
+
 
 *(Di **Command Prompt / PowerShell Windows**, ganti tanda titik dua `:` pada `-cp` menjadi titik koma `;`, misalnya: `java -cp "out;lib/flatlaf-3.7.2.jar" Main`.)*
 
