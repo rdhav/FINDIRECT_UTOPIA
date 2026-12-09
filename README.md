@@ -113,13 +113,9 @@ flowchart LR
 ### 2. Menggunakan Terminal (Windows / Linux / macOS)
 ```bash
 # Kompilasi seluruh file Java ke folder out/
-javac -encoding UTF-8 -cp "lib/flatlaf-3.7.2.jar" -d out $(find src -name "*.java")
-
 # Jalankan aplikasi
-java -cp "out:lib/flatlaf-3.7.2.jar" Main
-
-# Atau dengan
-javac -cp "lib/flatlaf-3.7.2.jar" -d out src/Main.java
+rm -rf out && mkdir -p out
+javac -cp "lib/flatlaf-3.7.2.jar" -d out $(find src -name "*.java")
 java -cp "out;lib/flatlaf-3.7.2.jar" Main
 ```
 
