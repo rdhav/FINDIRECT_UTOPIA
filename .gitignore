@@ -1,0 +1,6 @@
+out/
+bin/
+target/
+*.class
+*.log
+.DS_Store
