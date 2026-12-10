@@ -57,7 +57,7 @@ public class MainFrame extends JFrame {
     private final CardLayout cardSumberLayout = new CardLayout();
     private final JPanel panelSumber = new JPanel(cardSumberLayout);
 
-    private final JSpinner spN = new JSpinner(new SpinnerNumberModel(1000, 1, 200_000, 100));
+    private final JSpinner spN = new JSpinner(new SpinnerNumberModel(1000, 1, 500_000, 100));
     private final List<JButton> tombolPreset = new ArrayList<>();
     private final JButton btnGenerate = new JButton("Generate Data");
 
@@ -83,8 +83,8 @@ public class MainFrame extends JFrame {
 
     // ----- Pilihan algoritma -----
     private final Sorter[] semuaSorter = Benchmark.daftarSorter();
-    private final JRadioButton rbSemua = new JRadioButton("Semua algoritma (bandingkan)", true);
-    private final JRadioButton[] rbSorter = new JRadioButton[semuaSorter.length];
+    private final JCheckBox cbSemua = new JCheckBox("Semua algoritma (bandingkan)");
+    private final JCheckBox[] cbSorter = new JCheckBox[semuaSorter.length];
 
     // ----- Eksekusi, status & penjelasan -----
     private final JButton btnRun = new JButton("Jalankan Sorting");
@@ -258,20 +258,25 @@ public class MainFrame extends JFrame {
         tambah(card, pSort, 6);
 
         tambah(card, label("ALGORITMA"), 14);
-        ButtonGroup grupAlgo = new ButtonGroup();
-        rbSemua.setOpaque(false);
-        grupAlgo.add(rbSemua);
-        tambah(card, rbSemua, 4);
+        cbSemua.setOpaque(false);
+        tambah(card, cbSemua, 4);
 
         JPanel gridRb = new JPanel(new GridLayout(3, 2, 4, 2));
         gridRb.setOpaque(false);
         for (int i = 0; i < semuaSorter.length; i++) {
-            rbSorter[i] = new JRadioButton(semuaSorter[i].getName());
-            rbSorter[i].setOpaque(false);
-            grupAlgo.add(rbSorter[i]);
-            gridRb.add(rbSorter[i]);
+            cbSorter[i] = new JCheckBox(semuaSorter[i].getName());
+            cbSorter[i].setOpaque(false);
+            cbSorter[i].addActionListener(e -> sinkronkanCheckboxSemua());
+            gridRb.add(cbSorter[i]);
         }
         tambah(card, gridRb, 2);
+
+        // Centang/lepas "Semua" -> ikuti ke semua checkbox algoritma
+        cbSemua.addActionListener(e -> {
+            for (JCheckBox c : cbSorter) {
+                c.setSelected(cbSemua.isSelected());
+            }
+        });
 
         btnRun.setMargin(new Insets(10, 10, 10, 10));
         tambah(card, btnRun, 14);
@@ -1047,9 +1052,15 @@ public class MainFrame extends JFrame {
 
         List<Sorter> pilihan = new ArrayList<>();
         for (int i = 0; i < semuaSorter.length; i++) {
-            if (rbSemua.isSelected() || rbSorter[i].isSelected()) {
+            if (cbSorter[i].isSelected()) {
                 pilihan.add(semuaSorter[i]);
             }
+        }
+
+        if (pilihan.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih minimal satu algoritma.",
+                    "Algoritma Belum Dipilih", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
         final Object[] data = dataAwal;
@@ -1140,6 +1151,18 @@ public class MainFrame extends JFrame {
         return isModeDataAngka() ? new Integer[0] : new Transaksi[0];
     }
 
+    /** "Semua algoritma" tercentang hanya kalau seluruh algoritma tercentang. */
+    private void sinkronkanCheckboxSemua() {
+        boolean semua = true;
+        for (JCheckBox c : cbSorter) {
+            if (!c.isSelected()) {
+                semua = false;
+                break;
+            }
+        }
+        cbSemua.setSelected(semua);
+    }
+
     private void setSibuk(boolean sibuk) {
         btnGenerate.setEnabled(!sibuk);
         btnRun.setEnabled(!sibuk && dataAwal != null && dataAwal.length > 0);
@@ -1169,9 +1192,9 @@ public class MainFrame extends JFrame {
             perbaruiStatusArah();
         }
 
-        rbSemua.setEnabled(!sibuk);
-        for (JRadioButton rb : rbSorter) {
-            rb.setEnabled(!sibuk);
+        cbSemua.setEnabled(!sibuk);
+        for (JCheckBox c : cbSorter) {
+            c.setEnabled(!sibuk);
         }
 
         progress.setIndeterminate(sibuk);
